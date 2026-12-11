@@ -243,7 +243,7 @@ CCIA runs assess how climate change scenarios affect hydropower generation. The 
 
 #### Stage 1: Setup & Flow Annotation
 
-This stage processes raw climate model flow projections into the format expected by the plant model. Set `hydrologySet` at the top of `cciaSetup.js` (currently `'2016'`). That hydrology set provides the reference FDCs for the EWR flow bands.
+This stage processes raw climate model flow projections into the format expected by the plant model. Set `hydrologySet` at the top of `cciaSetup.js` (currently `'2024'`, matching `cciaRunner.js`). That hydrology set provides the reference FDCs for the EWR flow bands.
 
 ```bash
 node lib/ngonyePlantModel/cciaSetup.js
@@ -268,7 +268,7 @@ node lib/ngonyePlantModel/cciaRunner.js
 # or, to watch for changes: cd scripts && ./cciaRunner.sh
 ```
 
-- Runs one plant model, set by `plantModelRef` at the top of `cciaRunner.js`, against every scenario in `cciaModels_{hydrologySet}.csv` (`hydrologySet` is set at the top of the file, currently `'2024'`).
+- Runs one plant model, set by `plantModelRef` at the top of `cciaRunner.js` (currently `'sh_2024_7.8mhead'`, the EPC contract base case), against every scenario in `cciaModels_{hydrologySet}.csv` (`hydrologySet` is set at the top of the file, currently `'2024'`).
 - Compares each scenario with the Historic baseline and adds `meanVar` and `P50Var`, the fractional change in mean and P50 annual energy.
 - Results:
   - `data/ngonyePlantModels/ccia/cciaModels_{hydrologySet}.csv`
@@ -497,11 +497,7 @@ The code uses `d3.autoType` to infer column types from CSV files. Watch for:
 ## Known Issues
 
 - **`tailwaterLift` has no effect.** It is defined as a parameter but is not used in `levelsAndLossesModel.js`. The `sh_2024_25cmtailwater_lift` and `_drop` scenarios therefore give the same results as the base case. `ratedFlowUnit` is also unused.
-- **`cciaRunner.js` is out of date:**
-  - Its default `plantModelRef` (`'base_sh'`) no longer exists in `modelParameters.js`.
-  - It uses the old statistic names `EnergyAnnual_mean` and `EnergyAnnual_P50` (now `energyAnnualMean` and `energyAnnualP50`).
-  - Earlier runs left stray files named `base_shNaN` in `ccia/plantModels/2024/*/`.
-- **CCIA outputs predate the date-handling fix.** The `_pe_weekly` and `_pe_monthly` files under `ccia/plantModels/` still have a `datetime` column of epoch timestamps (from a UTC+2 machine), not the ISO `date` column used elsewhere. They will be corrected when the CCIA runs are regenerated. The CCIA scripts themselves already use the fixed date handling.
+- **The 2016 CCIA set is stale.** `ccia/flowModels/2016/` was built before the eFlows tie-break fix, and `cciaModels_2016.csv` holds only scenario names. Nothing currently reads it. To refresh it, run `cciaSetup.js` with `hydrologySet = '2016'`. The 2024 set (flow files, `cciaModels_2024.csv` and `plantModels/2024/`) is current.
 - **`plantPowerMin`** in the weekly and monthly aggregates is calculated with `max` rather than `min`.
 
 ## Dependencies

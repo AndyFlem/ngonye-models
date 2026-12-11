@@ -32,7 +32,7 @@ All scripts resolve paths relative to their own file (`fileURLToPath(import.meta
 
 Configuration constants to check before running:
 - `syntheticFlowSeries.js` and `flowStatistics.js`: `cutoffWaterYear` (currently `2024`). This picks the `data/syntheticFlowSeries/{year}/` folder.
-- `cciaSetup.js`: `hydrologySet` (currently `'2016'`). `cciaRunner.js`: `hydrologySet` (`'2024'`) and `plantModelRef`.
+- `cciaSetup.js`: `hydrologySet` (currently `'2024'`). `cciaRunner.js`: `hydrologySet` (`'2024'`) and `plantModelRef` (`'sh_2024_7.8mhead'`, the EPC contract base case). Keep the two `hydrologySet` values in step: `cciaRunner` reads the flow files `cciaSetup` writes.
 - `cciaScenariosRunner.js`: `cciaFlowSSPRef`, `cciaForecastPeriod`, `cciaFlowModelRef`.
 
 Warning: `syntheticFlowSeries.js` deletes every file in its output folder before writing.
@@ -134,12 +134,8 @@ Check these before trusting or changing results:
 - **Check results across timezones after touching dates.** Outputs must be byte-identical under `TZ=UTC`, `TZ=Africa/Lusaka` and `TZ=America/Sao_Paulo`. West-of-UTC zones are the sensitive case: a local-time conversion turns 1 Oct into 30 Sep and shifts water years and eFlow measurement days.
 - **Floating-point noise in hydrology files.** Regenerating `data/syntheticFlowSeries/` on a different Node version changes trailing digits (relative differences around 1e-16). Plant outputs are rounded and stay identical. Compare numerically with a tolerance, not with a text diff.
 - **`tailwaterLift` has no effect.** It is defined in the parameters and used by the `sh_2024_25cmtailwater_*` scenarios, but it is never read in `levelsAndLossesModel.js`, so those scenarios produce base-case results. `ratedFlowUnit` is also unused.
-- **CCIA outputs not yet regenerated** after the UTC date fix. `ccia/plantModels/**/_pe_weekly|_pe_monthly.csv` still have the old epoch-ms `datetime` column (from a UTC+2 machine). Regenerating needs the stale `cciaRunner.js` issues below fixed first.
-- **`cciaRunner.js` is stale:**
-  - `plantModelRef = 'base_sh'` no longer exists in `modelParameters.js` (models were renamed in commit 388c80b), so it throws.
-  - It checks and reads `EnergyAnnual_mean` / `EnergyAnnual_P50`, but `statistics()` now emits `energyAnnualMean` / `energyAnnualP50`, so the re-run check and `meanVar` / `P50Var` are broken.
-  - The JSON dump that wrote `base_shNaN` files has been removed, but the stray files are still in `ccia/plantModels/2024/*/`.
-  - The existing `cciaModels_*.csv` files have the old column names.
+- **CCIA rerun order.** After a model or lookup change, run `cciaSetup.js` first, because eFlows annotation changes alter the flow files. Then run `cciaRunner.js`. `cciaRunner` always reruns `Historic`, because the `meanVar` / `P50Var` comparisons need its stats in the same process.
+- **2016 CCIA set is stale.** `ccia/flowModels/2016/` predates the eFlows tie-break fix, and `cciaModels_2016.csv` holds only names. Nothing reads it. The 2024 set is current.
 - **`cciaSetup.js` resets the summary.** It rewrites `cciaModels_{set}.csv` with only a `ModelName` column, which wipes earlier CCIA results for that set.
 - `cciaScenariosRunner` writes to `ccia/plantModels/{flowName}/{hydrologySet}/{modelRef}/`. `cciaRunner` writes to `ccia/plantModels/{hydrologySet}/{scenario}/`. The layouts differ.
 - `statistics.js` `aggregate()`: `plantPowerMin` uses `d3.max` (copy-paste bug).
