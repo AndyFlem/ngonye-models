@@ -67,7 +67,7 @@ Builds the synthetic daily river flow series for Ngonye.
 Determines the environmental flow that must be released into each channel.
 
 - **`eFlowsSetup.js`** annotates the daily flow series with an Environmental Water Requirement (EWR) flow band:
-  - On each measurement day (the 8th, 18th and 28th of each month, plus 1 October) the day's flow is ranked against the historic FDC for that calendar day.
+  - On each measurement day (the 8th, 18th and 28th of each month, plus 1 October) the day's flow is ranked against the historic FDC for that calendar day. Where several percentiles share the same flow, the lowest exceedance is taken, matching the Sinohydro energy evaluation workbook.
   - The resulting exceedance sets the band for the following ~10-day period. See `eFlowsSetup.md`.
   - Fields added: `ewrMeasurementDate`, `ewrExceedance`, `ewrFlowBandNumber` (1–5) and `ewrFlowBand`, which is one of `Wet`, `Mod_Wet`, `Normal`, `Mod_Dry` or `Dry`.
 - **`eFlowsModel.js`** returns the required flow for channels A, C, D, E and FG, plus a total, for a given month and flow band.

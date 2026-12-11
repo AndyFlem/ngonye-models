@@ -87,7 +87,7 @@ data/
 `modelRunner` reads `models/modelStatistics.csv`. A model runs only if its `modelRef` is missing there, its `energyAnnualMean` is null, or it has `force: true`. To rerun a model after a code change, set `force: true` on it or delete its row.
 
 ### eFlows annotation
-If `processed/daily.csv` has no `ewrExceedance`, `modelRunner` calls `eFlowsSetup(daily, daily)` and **writes the annotated series back over `processed/daily.csv`**. Re-running `flowStatistics.js` strips these columns, and they are rebuilt on the next model run. EWR method: on each "measurement day" (8th, 18th and 28th of each month, plus 1 Oct) the flow's exceedance is computed against that calendar day's FDC. That exceedance sets the flow band for the following ~10-day period. Bands: `Wet` (<0.099), `Mod_Wet`, `Normal`, `Mod_Dry`, `Dry` (>=0.899).
+If `processed/daily.csv` has no `ewrExceedance`, `modelRunner` calls `eFlowsSetup(daily, daily)` and **writes the annotated series back over `processed/daily.csv`**. Re-running `flowStatistics.js` strips these columns, and they are rebuilt on the next model run. EWR method: on each "measurement day" (8th, 18th and 28th of each month, plus 1 Oct) the flow's exceedance is computed against that calendar day's FDC (1% steps). Where several percentiles share the same flow, the lowest exceedance is taken, matching Excel `MATCH(…,-1)` in the Sinohydro energy evaluation workbook (the `.xlsm` in `data/`). That exceedance sets the flow band for the following ~10-day period. Bands: `Wet` (<0.099), `Mod_Wet`, `Normal`, `Mod_Dry`, `Dry` (>=0.899).
 
 ### Daily pipeline (`plantModel.js`)
 Each day is a mutable object that the sub-models annotate in place:
