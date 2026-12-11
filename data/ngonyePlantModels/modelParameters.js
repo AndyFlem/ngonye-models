@@ -65,7 +65,7 @@ export const models = [
     maxGeneratorOutput: 50,
   },  
   {
-    modelRef:'sh_2024_50mwgen',
+    modelRef:'sh_2024_50headlift',
     modelName: 'Sinohydro Bid - 50cm Headpond Lift',
     description: 'Parameters from Sinohydro bid with 50cm headpond lift',
     headpondLift: 0.5,
