@@ -59,6 +59,12 @@ export const models = [
     description: 'Parameters from Sinohydro bid with 2016 hydrology and minimum head of 7.8m',
     hydrologySet: '2016'
   },{
+    modelRef:'sh_2016_10mhead',
+    modelName: 'Sinohydro Bid - 2016 Hydrology, Minimum head 10m',
+    description: 'Parameters from Sinohydro bid with 2016 hydrology and minimum head of 10m, to match the Sinohydro energy evaluation workbook (v3.1m)',
+    hydrologySet: '2016',
+    minimumHead: 10,
+  },{
     modelRef:'sh_2024_50mwgen',
     modelName: 'Sinohydro Bid - 50MW Generator',
     description: 'Parameters from Sinohydro bid with 50MW generator',
