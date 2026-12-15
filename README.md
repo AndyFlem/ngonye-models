@@ -275,6 +275,7 @@ node lib/ngonyePlantModel/cciaRunner.js
 ```
 
 - Runs one plant model, set by `plantModelRef` at the top of `cciaRunner.js` (currently `'sh_2024_7.8mhead'`, the EPC contract base case), against every scenario in `cciaModels_{hydrologySet}.csv` (`hydrologySet` is set at the top of the file, currently `'2024'`).
+- Skips any scenario that already has results in that file, except `Historic`, which always reruns. To force a scenario to rerun, add a `force` column with `true` in its row, or clear its `energyAnnualMean`.
 - Compares each scenario with the Historic baseline and adds `meanVar` and `P50Var`, the fractional change in mean and P50 annual energy.
 - Results:
   - `data/ngonyePlantModels/ccia/cciaModels_{hydrologySet}.csv`
@@ -495,4 +496,4 @@ Several settings affect the power calculation. Review these in `powerAndEnergyMo
 
 ## Known Issues
 
-- **The 2016 CCIA set is stale.** `ccia/flowModels/2016/` was built before the eFlows tie-break fix, and `cciaModels_2016.csv` holds only scenario names. Nothing currently reads it. To refresh it, run `cciaSetup.js` with `hydrologySet = '2016'`. The 2024 set (flow files, `cciaModels_2024.csv` and `plantModels/2024/`) is current.
+No known issues at present.

@@ -66,7 +66,6 @@ data/
   ngonyePlantModels/
     modelParameters.js           baseParams, models[], lookupFilesets[] (used by modelRunner, cciaRunner)
     cciaModelParameters.js       Same shape, used by cciaScenariosRunner
-    modelParameters.old.js       Superseded; not imported
     day.js                       Reference dump of one fully-annotated day object (not imported)
     lookups/                     CSV tables (hillcharts, head losses, tailwater, eFlows, spill)
     models/                      Outputs of modelRunner
@@ -134,7 +133,9 @@ Check these before trusting or changing results:
 - **Check results across timezones after touching dates.** Outputs must be byte-identical under `TZ=UTC`, `TZ=Africa/Lusaka` and `TZ=America/Sao_Paulo`. West-of-UTC zones are the sensitive case: a local-time conversion turns 1 Oct into 30 Sep and shifts water years and eFlow measurement days.
 - **Floating-point noise in hydrology files.** Regenerating `data/syntheticFlowSeries/` on a different Node version changes trailing digits (relative differences around 1e-16). Plant outputs are rounded and stay identical. Compare numerically with a tolerance, not with a text diff.
 - **CCIA rerun order.** After a model or lookup change, run `cciaSetup.js` first, because eFlows annotation changes alter the flow files. Then run `cciaRunner.js`. `cciaRunner` always reruns `Historic`, because the `meanVar` / `P50Var` comparisons need its stats in the same process.
-- **2016 CCIA set is stale.** `ccia/flowModels/2016/` predates the eFlows tie-break fix, and `cciaModels_2016.csv` holds only names. Nothing reads it. The 2024 set is current.
+- **`cciaRunner` skips scenarios that already have results.** Apart from `Historic`, it runs a scenario only if its `energyAnnualMean` is empty or its row has a `force` column set to true in `cciaModels_{set}.csv`. After a change to the model or statistics, force every row, or rerun `cciaSetup.js`, which clears the summary.
+- **Outputs before `9656ebb` (15 Dec 2026)** had `plantPowerMin` = `plantPowerMax` in the weekly and monthly files, and `tailwaterLift` was ignored. All committed outputs have since been regenerated.
+- **Windows git on the WSL repo.** VS Code opened through `\\wsl.localhost` uses Windows git, which has a separate identity and sees `scripts/*.sh` as mode 644. Keep `core.fileMode false` set in the clone, and never commit mode-only changes to the scripts.
 - **`cciaSetup.js` resets the summary.** It rewrites `cciaModels_{set}.csv` with only a `ModelName` column, which wipes earlier CCIA results for that set.
 - `cciaScenariosRunner` writes to `ccia/plantModels/{flowName}/{hydrologySet}/{modelRef}/`. `cciaRunner` writes to `ccia/plantModels/{hydrologySet}/{scenario}/`. The layouts differ.
 - The constant `cutoffWaterYear` is duplicated in `syntheticFlowSeries.js` and `flowStatistics.js`. Keep them in sync.
