@@ -98,7 +98,7 @@ Each day is a mutable object that the sub-models annotate in place:
    - `channels.left` = A + C + D + canal (flow upstream of the intake, used for left-channel head loss).
 2. `levelsAndLossesModel.upstream(day)` → `day.levels`
    - Headpond is piecewise-linear in river flow (hard-coded: 990.0 m below 5000 m³/s), plus `headpondLift`.
-   - Tailwater is interpolated from `tailwater_levels.csv`. Gross head = headpond − tailwater; a negative gross head throws.
+   - Tailwater is interpolated from `tailwater_levels.csv`, plus `tailwaterLift`. Gross head = headpond − tailwater; a negative gross head throws.
    - Left-channel head loss is a 2-D lookup on (headpond, left-channel flow). Canal head loss is a 1-D lookup on canal flow.
 3. **calc1**: units = ceil(canal / `maximumFlowUnit`). `unitHeadlosses` gives unit flow (canal split equally across units), turbine head loss and net head, and sets `shutoffLowHead` and `shutoffHighHead` (the latter only if `maximumHeadShutdown`). `powerAndEnergyModel` then gives the power.
 4. **calc2**: a second pass with possibly one more unit:
@@ -133,10 +133,8 @@ Check these before trusting or changing results:
 
 - **Check results across timezones after touching dates.** Outputs must be byte-identical under `TZ=UTC`, `TZ=Africa/Lusaka` and `TZ=America/Sao_Paulo`. West-of-UTC zones are the sensitive case: a local-time conversion turns 1 Oct into 30 Sep and shifts water years and eFlow measurement days.
 - **Floating-point noise in hydrology files.** Regenerating `data/syntheticFlowSeries/` on a different Node version changes trailing digits (relative differences around 1e-16). Plant outputs are rounded and stay identical. Compare numerically with a tolerance, not with a text diff.
-- **`tailwaterLift` has no effect.** It is defined in the parameters and used by the `sh_2024_25cmtailwater_*` scenarios, but it is never read in `levelsAndLossesModel.js`, so those scenarios produce base-case results. `ratedFlowUnit` is also unused.
 - **CCIA rerun order.** After a model or lookup change, run `cciaSetup.js` first, because eFlows annotation changes alter the flow files. Then run `cciaRunner.js`. `cciaRunner` always reruns `Historic`, because the `meanVar` / `P50Var` comparisons need its stats in the same process.
 - **2016 CCIA set is stale.** `ccia/flowModels/2016/` predates the eFlows tie-break fix, and `cciaModels_2016.csv` holds only names. Nothing reads it. The 2024 set is current.
 - **`cciaSetup.js` resets the summary.** It rewrites `cciaModels_{set}.csv` with only a `ModelName` column, which wipes earlier CCIA results for that set.
 - `cciaScenariosRunner` writes to `ccia/plantModels/{flowName}/{hydrologySet}/{modelRef}/`. `cciaRunner` writes to `ccia/plantModels/{hydrologySet}/{scenario}/`. The layouts differ.
-- `statistics.js` `aggregate()`: `plantPowerMin` uses `d3.max` (copy-paste bug).
 - The constant `cutoffWaterYear` is duplicated in `syntheticFlowSeries.js` and `flowStatistics.js`. Keep them in sync.

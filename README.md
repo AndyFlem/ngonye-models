@@ -4,7 +4,6 @@ A Node.js modelling suite for simulating hydropower generation at Ngonye Falls, 
 
 ## Table of Contents
 
-- [Quick Start](#quick-start)
 - [Project Overview](#project-overview)
 - [Architecture](#architecture)
 - [Getting Started](#getting-started)
@@ -41,6 +40,13 @@ Ngonye Falls is a run-of-river hydropower site on the Zambezi River in Zambia. T
 - **Operational scenarios:** plant configurations and settings used to compare performance.
 
 The models produce daily power and energy results, plus weekly, monthly and annual aggregates, exceedance curves and summary statistics.
+
+**Climate change impact assessment (CCIA).** The CCIA modelling tests how sensitive the plant's output is to climate change. Rather than the long synthetic historic series, it uses a set of 30-year daily flow series for Ngonye (1993–2022) supplied in `data/ngonyePlantModels/ccia/Ngonye_CC_flows_combined.csv`:
+
+- a **Historic** baseline series, and
+- 40 climate-change series: 2 emissions pathways (SSP2 and SSP5) × 2 future periods (2050 and 2085) × 10 global climate models (for example MPI-ESM1-2-HR, CanESM5 and UKESM1-0-LL).
+
+Each series is put through the same pipeline as the historic runs. Its flow bands for environmental flows are set against the FDCs of the chosen hydrology set, and then the same plant model is run on it. Because the series start in January, results are aggregated by calendar year rather than water year. Each climate scenario is compared with the Historic baseline as the fractional change in mean and P50 annual energy (`meanVar` and `P50Var`). The CCIA can be run two ways: one plant design against all 41 flow series (by default the EPC contract base case, `sh_2024_7.8mhead`), or several plant designs against one chosen climate series. See [Climate Change Impact Assessment (CCIA)](#climate-change-impact-assessment-ccia) under Running Models for how to run it.
 
 ## Architecture
 
@@ -88,7 +94,7 @@ Core physics calculations for how the plant operates on a given day. They are or
 
 #### Levels & Losses Model (`levelsAndLossesModel.js`)
 - Headpond level: a piecewise-linear function of river flow (990.0 m ASL below 5,000 m³/s), plus `headpondLift`.
-- Tailwater level: interpolated from `tailwater_levels.csv`. Gross head = headpond − tailwater.
+- Tailwater level: interpolated from `tailwater_levels.csv`, plus `tailwaterLift`. Gross head = headpond − tailwater.
 - Head losses:
   - Left channel: a 2-D lookup on headpond level and left-channel flow
   - Supply canal: a lookup on canal flow
@@ -274,8 +280,6 @@ node lib/ngonyePlantModel/cciaRunner.js
   - `data/ngonyePlantModels/ccia/cciaModels_{hydrologySet}.csv`
   - `data/ngonyePlantModels/ccia/plantModels/{hydrologySet}/{scenario}/{plantModelRef}_pe_*.csv`
 
-> **Note:** this script is currently out of date and will not run without fixes. See [Known Issues](#known-issues).
-
 **Option B: Multiple plant models, specific climate scenario** (`cciaScenariosRunner.js`)
 
 ```bash
@@ -379,7 +383,8 @@ baseParams = {
   type: 'sh',                    // Plant design: 'sh' (Sinohydro bid) or 'fs' (feasibility study)
   hydrologySet: '2024',
   ewrCategorySet: 'Recommendation 1',
-  headpondLift: 0,
+  tailwaterLift: 0,              // m added to the tailwater level (negative lowers it)
+  headpondLift: 0,               // m added to the headpond level
   plantCapacity: 180,            // MW, used for capacity factor
   unitsAvailable: 4,
   minimumHead: 7.8,
@@ -488,30 +493,6 @@ Several settings affect the power calculation. Review these in `powerAndEnergyMo
 - `maximumHeadShutdown`: stops generation above `maximumHead`
 - `unitLimits.overloadCfs` / `unitLimits.floodFlowCfs` (`sh` design only): define the hillchart overload line (adds a unit in calc2) and the flood-flow line (derates output)
 
-### CSV Type Inference
-The code uses `d3.autoType` to infer column types from CSV files. Watch for:
-- Channel identifiers that might parse as numbers instead of strings
-- Boolean values being converted unexpectedly
-- If lookups aren't working, check the column types in the CSV
-
 ## Known Issues
 
-- **`tailwaterLift` has no effect.** It is defined as a parameter but is not used in `levelsAndLossesModel.js`. The `sh_2024_25cmtailwater_lift` and `_drop` scenarios therefore give the same results as the base case. `ratedFlowUnit` is also unused.
 - **The 2016 CCIA set is stale.** `ccia/flowModels/2016/` was built before the eFlows tie-break fix, and `cciaModels_2016.csv` holds only scenario names. Nothing currently reads it. To refresh it, run `cciaSetup.js` with `hydrologySet = '2016'`. The 2024 set (flow files, `cciaModels_2024.csv` and `plantModels/2024/`) is current.
-- **`plantPowerMin`** in the weekly and monthly aggregates is calculated with `max` rather than `min`.
-
-## Dependencies
-
-- **d3** (v7.9.0): data parsing, transformation and statistics
-- **d3-array** (v3.2.4): array utilities
-- **luxon** (v3.5.0): date/time calculations
-- **nodemon** (global, optional): used by the watch scripts in `scripts/`
-- **node**: ES modules, with `"type": "module"` in package.json
-
-## License
-
-ISC
-
-## Support
-
-For issues, questions or contributions, please contact the project maintainers.

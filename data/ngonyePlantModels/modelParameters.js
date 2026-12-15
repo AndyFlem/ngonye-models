@@ -11,7 +11,6 @@ export const baseParams = {
   maximumHeadShutdown: true,
   minimumFlowUnit: 50,
   maximumFlowUnit: 275,
-  ratedFlowUnit: 220,
   ratedTurbineCapacity: 46.5,
   maxGeneratorOutput: 48.2,
   constrainFinalGeneratorOutput: true,
